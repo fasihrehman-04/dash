@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #09090B;
+  --color-charcoal: #111114;
+  --color-onyx: #16161A;
+  --color-gold: #D4AF37;
+  --color-gold-bright: #E5B84B;
+  --color-gold-light: #F6D365;
+  --color-crimson: #DC2626;
+  --color-crimson-glow: #EF4444;
+  --color-ivory: #F5F2EB;
+  --color-stone: #A19E95;
+}
+
+@layer base {
+  html {
+    background-color: #09090B;
+    color: #F5F2EB;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #09090B;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #09090B;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.25);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.5);
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(80px, 105vh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal-drift {
+  animation: petal-drift var(--petal-duration, 18s) linear var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-petal-drift {
+    animation: none !important;
+    opacity: 0.15 !important;
+  }
+}

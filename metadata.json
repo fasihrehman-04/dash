@@ -1,0 +1,6 @@
+{
+  "name": "DASH — Modern Chinese Dining",
+  "description": "A luxury modern Chinese dining experience crafted in fire and served in gold by founders Dawood Hamid & Shoaib.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
