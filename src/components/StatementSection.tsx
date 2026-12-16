@@ -9,6 +9,7 @@ const STATEMENT_TEXT =
 
 export function StatementSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const words = STATEMENT_TEXT.split(' ');
 
   useEffect(() => {
@@ -17,52 +18,52 @@ export function StatementSection() {
     ).matches;
     if (reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const wordEls = gsap.utils.toArray<HTMLElement>('.statement-word');
-      if (!wordEls.length) return;
+    const els = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
+    if (!els.length || !sectionRef.current) return;
 
-      gsap.set(wordEls, {
-        color: 'rgba(245, 242, 235, 0.16)',
-        textShadow: '0 0 0px rgba(239, 68, 68, 0)',
-      });
+    const total = els.length;
+    const UNREAD = 'rgba(245, 242, 235, 0.18)';
+    const CREST = '#EF4444';
+    const DONE = '#F5F2EB';
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          end: 'bottom 32%',
-          scrub: 1.15,
-        },
-      });
+    // Initialize static spans once with no layout-shifting properties
+    els.forEach((el) => {
+      el.style.color = UNREAD;
+      el.style.textShadow = '0 0 0px rgba(239, 68, 68, 0)';
+    });
 
-      wordEls.forEach((word, i) => {
-        const at = i * 0.08;
-        // Phase 1: Word ignites in luminous crimson lantern red at active edge
-        tl.to(
-          word,
-          {
-            color: '#EF4444',
-            textShadow: '0 0 24px rgba(239, 68, 68, 0.55)',
-            duration: 0.25,
-            ease: 'power1.inOut',
-          },
-          at
-        );
-        // Phase 2: Settles cleanly into warm ivory white
-        tl.to(
-          word,
-          {
-            color: '#F5F2EB',
-            textShadow: '0 0 0px rgba(239, 68, 68, 0)',
-            duration: 0.35,
-            ease: 'power1.out',
-          },
-          at + 0.18
-        );
-      });
-    }, sectionRef);
+    const st = ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: 'top 78%',
+      end: 'bottom 35%',
+      scrub: 0.8,
+      onUpdate: (self) => {
+        const progress = self.progress;
+        const head = progress * (total + 3);
 
-    return () => ctx.revert();
+        for (let i = 0; i < total; i++) {
+          const el = els[i];
+          const delta = head - i;
+
+          if (delta <= 0) {
+            el.style.color = UNREAD;
+            el.style.textShadow = '0 0 0px rgba(239, 68, 68, 0)';
+          } else if (delta > 0 && delta < 2.2) {
+            // Active magical crimson crest
+            const intensity = Math.sin((delta / 2.2) * Math.PI);
+            el.style.color = CREST;
+            el.style.textShadow = `0 0 ${(18 * intensity).toFixed(1)}px rgba(239, 68, 68, ${(0.45 * intensity).toFixed(2)})`;
+          } else {
+            el.style.color = DONE;
+            el.style.textShadow = '0 0 0px rgba(239, 68, 68, 0)';
+          }
+        }
+      },
+    });
+
+    return () => {
+      st.kill();
+    };
   }, []);
 
   return (
@@ -71,7 +72,6 @@ export function StatementSection() {
       aria-label="Culinary Philosophy"
       className="relative bg-[#09090B] border-y border-[#D4AF37]/10 overflow-hidden"
     >
-      {/* Subtle crimson center radial halo */}
       <div
         className="pointer-events-none absolute inset-0 opacity-35"
         style={{
@@ -85,7 +85,10 @@ export function StatementSection() {
           {words.map((word, index) => (
             <span
               key={index}
-              className="statement-word inline-block mr-[0.26em] text-[#F5F2EB] transition-none"
+              ref={(el) => {
+                wordRefs.current[index] = el;
+              }}
+              className="inline-block mr-[0.26em] text-[#F5F2EB] will-change-[color] transition-colors duration-150"
             >
               {word}
             </span>

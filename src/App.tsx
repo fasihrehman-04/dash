@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { MENU_ITEMS, MenuItem } from './data/menuData';
 import {
   addToCart,
@@ -9,6 +9,7 @@ import {
 } from './utils/cartLogic';
 import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import { Preloader } from './components/ui/Preloader';
+import GradualBlur from './components/ui/GradualBlur';
 import { DriftingPetals } from './components/AtmosphereMotifs';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -24,6 +25,7 @@ export default function App() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const navbarLogoRef = useRef<HTMLAnchorElement>(null);
 
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderDone(true);
@@ -46,36 +48,62 @@ export default function App() {
   };
 
   const totalCartItems = getCartTotalCount(cart);
-
-  // Keep MENU_ITEMS referenced cleanly for runtime integrity
   void MENU_ITEMS;
 
   return (
     <SmoothScrollProvider>
       <div className="min-h-screen bg-[#09090B] text-[#F5F2EB] relative">
-        <Preloader onComplete={handlePreloaderComplete} />
+        <Preloader
+          onComplete={handlePreloaderComplete}
+          targetLogoRef={navbarLogoRef}
+        />
+
+        {/* Global Top-Edge Gradual Scroll Blur mounted below z-50 header */}
+        <GradualBlur
+          target="page"
+          position="top"
+          height="7.5rem"
+          strength={2}
+          layers={8}
+          curve="bezier"
+          exponential={true}
+          autoHide={true}
+          zIndex={40}
+        />
+
         <DriftingPetals />
 
         <Navbar
           cartCount={totalCartItems}
           onOpenCart={() => setCartOpen(true)}
           logoVisible={preloaderDone}
+          logoRef={navbarLogoRef}
         />
 
-        <main>
-          <HeroSection onOpenCart={() => setCartOpen(true)} />
-          <StatementSection />
-          <FoundersSection />
-          <MenuSection
-            cart={cart}
-            onAdd={handleAddToCart}
-            onUpdateQty={handleUpdateQty}
-          />
-          <AmbianceSection />
-          <ReviewsSection />
-        </main>
+        {/* Main Viewport Shell with Smooth Shift/Dim when Cart Drawer Opens */}
+        <div
+          style={{
+            transform: cartOpen ? 'translateX(-24px)' : 'translateX(0px)',
+            filter: cartOpen ? 'brightness(0.75)' : 'brightness(1)',
+            transition:
+              'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <main>
+            <HeroSection onOpenCart={() => setCartOpen(true)} />
+            <StatementSection />
+            <FoundersSection />
+            <MenuSection
+              cart={cart}
+              onAdd={handleAddToCart}
+              onUpdateQty={handleUpdateQty}
+            />
+            <AmbianceSection />
+            <ReviewsSection />
+          </main>
 
-        <Footer onOpenCart={() => setCartOpen(true)} />
+          <Footer onOpenCart={() => setCartOpen(true)} />
+        </div>
 
         <CartDrawer
           isOpen={cartOpen}

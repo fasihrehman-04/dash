@@ -5,7 +5,7 @@ export interface CartEntry {
   quantity: number;
 }
 
-export type OrderMode = 'Dine-In Table' | 'Takeaway' | 'Delivery';
+export type OrderMode = 'Delivery' | 'Takeaway' | 'Dine-In';
 
 export interface CustomerOrderDetails {
   name: string;
@@ -81,12 +81,35 @@ export function validateOrderDetails(
 
   if (details.orderMode !== 'Takeaway' && !details.location.trim()) {
     errors.location =
-      details.orderMode === 'Dine-In Table'
+      details.orderMode === 'Dine-In'
         ? 'Please enter your table number.'
         : 'Please enter your delivery address.';
   }
 
   return errors;
+}
+
+export function buildSingleItemWhatsAppMessage(
+  item: MenuItem,
+  quantity: number = 1
+): string {
+  const lineTotal = formatPKR(item.price * quantity);
+  return [
+    'Assalam-o-Alaikum DASH! I would like to order:',
+    `• ${quantity}x ${item.name} — ${lineTotal}`,
+    '',
+    'Please confirm availability & delivery time.',
+  ].join('\n');
+}
+
+export function buildSingleItemWhatsAppUrl(
+  item: MenuItem,
+  quantity: number = 1,
+  whatsappNumber: string = WHATSAPP_NUMBER
+): string {
+  const message = buildSingleItemWhatsAppMessage(item, quantity);
+  const cleanNumber = whatsappNumber.replace(/\D/g, '');
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildWhatsAppOrderMessage(
@@ -102,7 +125,7 @@ export function buildWhatsAppOrderMessage(
     `*Phone:* ${details.phone.trim()}`,
   ];
 
-  if (details.orderMode === 'Dine-In Table') {
+  if (details.orderMode === 'Dine-In') {
     lines.push(`*Table No.:* ${details.location.trim()}`);
   } else if (details.orderMode === 'Delivery') {
     lines.push(`*Delivery Address:* ${details.location.trim()}`);
@@ -114,7 +137,7 @@ export function buildWhatsAppOrderMessage(
     lines.push(`• ${entry.quantity}x ${entry.item.name} — ${lineTotal}`);
   }
 
-  lines.push('', `*Total Bill:* ${formatPKR(subtotal)}`);
+  lines.push('', `*Grand Total:* ${formatPKR(subtotal)}`);
 
   if (details.note.trim()) {
     lines.push(`*Kitchen Note:* ${details.note.trim()}`);

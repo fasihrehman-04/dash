@@ -1,11 +1,18 @@
-export const WHATSAPP_NUMBER = '923000000000';
+export const WHATSAPP_NUMBER = '923300233995';
+export const WHATSAPP_DISPLAY = '0330 0233995';
+
+export const FOUNDERS_PHOTO_URL =
+  'https://i.ibb.co/ZRhZXxT1/Gemini-Generated-Image-4e1070f6120ce07d.webp';
+export const FOUNDERS_FALLBACK_URL =
+  '/src/assets/images/founders_dawood_shoaib_1797413574289.jpg';
 
 export const RESTAURANT_INFO = {
   name: 'DASH',
   tagline: 'Modern Chinese Dining & Wok Kitchen',
-  address: '42-B MM Alam Road, Gulberg III, Lahore',
-  hours: '12:00 PM – 1:00 AM Daily',
-  phoneDisplay: '+92 300 000 0000',
+  address:
+    'Lahore–Sheikhupura–Faisalabad Road (near Sada Hussain, Begum Kot Shahdara Town)',
+  hours: 'Mon–Sun: 11:30 AM–12:00 AM',
+  phoneDisplay: '0330 0233995',
   tiktokUrl: 'https://www.tiktok.com/@dawoodhamid',
   tiktokHandle: '@dawoodhamid',
   instagramUrl: 'https://www.instagram.com/',
@@ -16,14 +23,14 @@ export type MenuCategory =
   | 'All'
   | 'Signature Wok'
   | 'Dim Sum & Starters'
-  | 'Noodles & Fried Rice'
+  | 'Noodles & Rice'
   | 'Drinks & Desserts';
 
 export const MENU_CATEGORIES: MenuCategory[] = [
   'All',
   'Signature Wok',
   'Dim Sum & Starters',
-  'Noodles & Fried Rice',
+  'Noodles & Rice',
   'Drinks & Desserts',
 ];
 
@@ -147,7 +154,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'hakka-chicken-chow-mein',
     name: 'Wok-Charred Hakka Chicken Chow Mein',
-    category: 'Noodles & Fried Rice',
+    category: 'Noodles & Rice',
     description:
       'Hand-pulled wheat noodles kiss-seared in a smoking carbon-steel wok with charred scallions, julienne peppers, and savory dark soy.',
     price: 1490,
@@ -159,7 +166,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'golden-egg-fried-rice',
     name: 'DASH Special Golden Egg Fried Rice',
-    category: 'Noodles & Fried Rice',
+    category: 'Noodles & Rice',
     description:
       'Fluffy jasmine grains coated in golden free-range egg yolk, roasted garlic confit, crisp spring onions, and toasted sesame.',
     price: 1250,
@@ -170,7 +177,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'dan-dan-noodles',
     name: 'Dan Dan Spicy Sesame Noodles',
-    category: 'Noodles & Fried Rice',
+    category: 'Noodles & Rice',
     description:
       'Silky noodles bathed in roasted tahini-chili broth, spiced minced chicken, preserved mustard greens, and crushed peanuts.',
     price: 1550,
@@ -290,7 +297,7 @@ export const GUEST_REVIEWS: GuestReview[] = [
     dateLabel: 'November 2026',
     dishOrdered: 'Mongolian Black Pepper Tenderloin',
     quote:
-      'Shoaib personally checked on our table twice and Dawood stopped by with stories that had our whole family laughing. Warm, genuine hospitality paired with the best Hakka chow mein in the city.',
+      'Shoaib personally checked on our table twice and Dawood stopped by with stories that had our whole family laughing. Warm, genuine hospitality paired with the best Hakka chow mein on this side of Lahore.',
   },
   {
     id: 'rev-3',

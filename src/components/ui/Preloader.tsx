@@ -1,34 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { DashRoofEmblem, DashWordmark } from '../BrandLogo';
+import { DashLogo } from '../BrandLogo';
 
 interface PreloaderProps {
   onComplete: () => void;
+  targetLogoRef: React.RefObject<HTMLAnchorElement | null>;
 }
 
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const REEL_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 
-function OdometerDigitReel({
-  digit,
-  exitDown,
-}: {
-  digit: number;
-  exitDown: boolean;
-}) {
+function OdometerDigitReel({ rowIndex }: { rowIndex: number }) {
   return (
-    <span className="inline-block h-[1em] overflow-hidden align-top">
+    <span className="inline-block h-[1.2em] w-[0.68em] overflow-hidden align-top">
       <span
-        className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
         style={{
-          transform: exitDown
-            ? 'translateY(105%)'
-            : `translateY(-${digit * 10}%)`,
-          opacity: exitDown ? 0 : 1,
-          transitionProperty: 'transform, opacity',
+          transform: `translateY(-${(rowIndex * 100) / REEL_DIGITS.length}%)`,
         }}
       >
-        {DIGITS.map((d) => (
-          <span key={d} className="block h-[1em] leading-none">
+        {REEL_DIGITS.map((d, idx) => (
+          <span
+            key={idx}
+            className="flex items-center justify-center h-[1.2em] w-[0.68em] leading-none shrink-0"
+          >
             {d}
           </span>
         ))}
@@ -37,14 +31,13 @@ function OdometerDigitReel({
   );
 }
 
-export function Preloader({ onComplete }: PreloaderProps) {
+export function Preloader({ onComplete, targetLogoRef }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const roofWrapRef = useRef<HTMLDivElement>(null);
-  const wordmarkWrapRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const logoGroupRef = useRef<HTMLDivElement>(null);
+  const odometerRef = useRef<HTMLDivElement>(null);
 
   const [progress, setProgress] = useState(0);
-  const [exitCounter, setExitCounter] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
@@ -60,154 +53,150 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     const ctx = gsap.context(() => {
-      const counterProxy = { value: 0 };
-      let wordmarkShown = false;
-
-      // Initial hidden states
-      gsap.set(roofWrapRef.current, {
+      gsap.set(logoGroupRef.current, {
         opacity: 0,
-        scale: 0.9,
-        y: 12,
-        filter: 'blur(8px)',
-      });
-      gsap.set(wordmarkWrapRef.current, {
-        opacity: 0,
-        y: 14,
+        scale: 0.92,
         filter: 'blur(10px)',
       });
 
       const tl = gsap.timeline();
 
-      // 0% -> 45%: Pagoda roof fades & scales into center alone
+      // 0% -> 85%: Complete DASH golden logo fades & un-blurs into center
       tl.to(
-        roofWrapRef.current,
+        logoGroupRef.current,
         {
           opacity: 1,
           scale: 1,
-          y: 0,
           filter: 'blur(0px)',
-          duration: 0.9,
+          duration: 1.25,
           ease: 'power3.out',
         },
         0.1
       );
 
-      // Drive odometer progress from 0 to 100
-      tl.to(
-        counterProxy,
-        {
-          value: 100,
-          duration: 2.35,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            const rounded = Math.round(counterProxy.value);
-            setProgress(rounded);
+      // Forward-rolling Lusion-style 3-digit odometer milestones (000 -> 024 -> 056 -> 089 -> 100)
+      tl.call(() => setProgress(24), [], 0.28);
+      tl.call(() => setProgress(56), [], 0.72);
+      tl.call(() => setProgress(89), [], 1.18);
+      tl.call(() => setProgress(100), [], 1.65);
 
-            // At ~50%: roof lifts smoothly upward & DASH wordmark fades in underneath
-            if (rounded >= 50 && !wordmarkShown) {
-              wordmarkShown = true;
-              gsap.to(roofWrapRef.current, {
-                y: -24,
-                duration: 0.6,
-                ease: 'power3.out',
-              });
-              gsap.to(wordmarkWrapRef.current, {
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                duration: 0.65,
-                ease: 'power3.out',
-              });
-            }
+      // At 100%: drop odometer cleanly downward via GSAP inside its overflow-hidden mask
+      if (odometerRef.current) {
+        tl.to(
+          odometerRef.current,
+          {
+            yPercent: 115,
+            opacity: 0,
+            duration: 0.42,
+            ease: 'power3.in',
           },
-        },
-        0
-      );
+          2.1
+        );
+      }
 
-      // 75% -> 95% hold then dissolve unified logo right before 100%
-      tl.to(
-        logoGroupRef.current,
-        {
+      // Fade out pitch-black backdrop AND simultaneously glide center logo into navbar target rect
+      tl.add(() => {
+        const logoEl = logoGroupRef.current;
+        const targetEl = targetLogoRef.current;
+
+        gsap.to(backdropRef.current, {
           opacity: 0,
-          scale: 0.97,
-          duration: 0.45,
-          ease: 'power2.inOut',
-        },
-        2.05
-      );
-
-      // At 100%: roll odometer downward & lift black preloader curtain
-      tl.call(() => setExitCounter(true), [], 2.4);
-
-      tl.to(
-        containerRef.current,
-        {
-          yPercent: -100,
           duration: 0.75,
-          ease: 'power4.inOut',
-          onComplete: () => {
-            setIsDone(true);
+          ease: 'power2.inOut',
+        });
+
+        if (logoEl && targetEl) {
+          const fromRect = logoEl.getBoundingClientRect();
+          const toRect = targetEl.getBoundingClientRect();
+
+          const dx =
+            toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+          const dy =
+            toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+          const scaleFactor =
+            fromRect.height > 0 ? toRect.height / fromRect.height : 0.35;
+
+          gsap.to(logoEl, {
+            x: dx,
+            y: dy,
+            scale: scaleFactor,
+            duration: 0.8,
+            ease: 'power3.inOut',
+            onComplete: () => {
+              onComplete();
+              gsap.to(logoEl, {
+                opacity: 0,
+                duration: 0.15,
+                onComplete: () => setIsDone(true),
+              });
+            },
+          });
+        } else {
+          gsap.delayedCall(0.75, () => {
             onComplete();
-          },
-        },
-        2.6
-      );
+            setIsDone(true);
+          });
+        }
+      }, 2.25);
     }, containerRef);
 
     return () => ctx.revert();
-  }, [onComplete]);
+  }, [onComplete, targetLogoRef]);
 
   if (isDone) return null;
 
+  const isComplete = progress >= 100;
   const padded = String(progress).padStart(3, '0');
   const d1 = Number(padded[0]);
-  const d2 = Number(padded[1]);
-  const d3 = Number(padded[2]);
+  const d2 = isComplete ? 10 : Number(padded[1]);
+  const d3 = isComplete ? 10 : Number(padded[2]);
 
   return (
     <div
       ref={containerRef}
       data-testid="preloader"
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-[#000000] select-none"
+      className="fixed inset-0 z-[200] flex items-center justify-center pointer-events-auto select-none"
       aria-label="Loading DASH experience"
     >
-      {/* Subtle warm ambient lantern radial glow in center */}
+      {/* Pitch-black backdrop that fades smoothly (opacity 1 -> 0) */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-30"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 50%, rgba(212,175,55,0.12) 0%, rgba(153,27,27,0.08) 38%, transparent 70%)',
-        }}
-      />
-
-      {/* Two-Stage Center DASH Logo Reveal */}
-      <div
-        ref={logoGroupRef}
-        className="relative z-10 flex flex-col items-center justify-center px-6 w-56 sm:w-72"
+        ref={backdropRef}
+        className="absolute inset-0 bg-[#000000]"
       >
-        <div ref={roofWrapRef} className="w-full will-change-transform">
-          <DashRoofEmblem
-            className="w-full h-auto drop-shadow-[0_0_24px_rgba(212,175,55,0.35)]"
-            gradientId="preloader-pagoda-gold"
-          />
-        </div>
-        <div ref={wordmarkWrapRef} className="w-full -mt-4 will-change-transform">
-          <DashWordmark
-            className="w-full h-auto drop-shadow-[0_0_20px_rgba(212,175,55,0.25)]"
-            gradientId="preloader-wordmark-gold"
-          />
-        </div>
+        <div
+          className="pointer-events-none absolute inset-0 opacity-45"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(220,38,38,0.18) 0%, rgba(212,175,55,0.09) 32%, transparent 68%)',
+          }}
+        />
       </div>
 
-      {/* Bottom-Left Lusion-Style 3-Digit Odometer Counter (000 -> 100) */}
+      {/* Centered Complete DASH Logo that glides into top-left navbar slot */}
       <div
-        className="fixed bottom-6 left-6 sm:bottom-8 sm:left-10 z-30 pointer-events-none font-sans font-bold tabular-nums text-5xl sm:text-6xl md:text-7xl text-white leading-none tracking-tight overflow-hidden"
+        ref={logoGroupRef}
+        className="relative z-20 flex items-center justify-center will-change-transform"
+      >
+        <DashLogo
+          size="lg"
+          gradientId="preloader-dash-gold"
+          className="drop-shadow-[0_0_28px_rgba(212,175,55,0.3)]"
+        />
+      </div>
+
+      {/* Bottom-Left 3-Digit Odometer Counter (000 -> 100) */}
+      <div
+        className="fixed bottom-6 left-6 sm:bottom-8 sm:left-10 z-30 pointer-events-none overflow-hidden"
         aria-live="off"
       >
-        <div className="inline-flex">
-          <OdometerDigitReel digit={d1} exitDown={exitCounter} />
-          <OdometerDigitReel digit={d2} exitDown={exitCounter} />
-          <OdometerDigitReel digit={d3} exitDown={exitCounter} />
+        <div
+          ref={odometerRef}
+          data-testid="preloader-odometer"
+          className="inline-flex font-sans font-bold tabular-nums text-5xl sm:text-6xl md:text-7xl text-white tracking-tight will-change-transform"
+        >
+          <OdometerDigitReel rowIndex={d1} />
+          <OdometerDigitReel rowIndex={d2} />
+          <OdometerDigitReel rowIndex={d3} />
         </div>
       </div>
     </div>

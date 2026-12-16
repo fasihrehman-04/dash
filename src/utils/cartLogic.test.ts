@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MENU_ITEMS } from '../data/menuData';
+import { MENU_ITEMS, WHATSAPP_NUMBER } from '../data/menuData';
 import {
   addToCart,
+  buildSingleItemWhatsAppMessage,
+  buildSingleItemWhatsAppUrl,
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
   formatPKR,
@@ -70,7 +72,7 @@ test('validateOrderDetails enforces name, 10-digit phone, and location when not 
 
   const validTakeaway = validateOrderDetails({
     name: 'Dawood',
-    phone: '0300-1234567',
+    phone: '0330-0233995',
     location: '',
     note: 'Extra chili oil',
     orderMode: 'Takeaway',
@@ -78,15 +80,26 @@ test('validateOrderDetails enforces name, 10-digit phone, and location when not 
   assert.deepEqual(validTakeaway, {});
 });
 
+test('buildSingleItemWhatsAppUrl builds per-dish WhatsApp message targeting 923300233995', () => {
+  const dish = MENU_ITEMS[1]; // Crispy Honey Chili Beef
+  const msg = buildSingleItemWhatsAppMessage(dish, 1);
+  assert.match(msg, /Assalam-o-Alaikum DASH! I would like to order:/);
+  assert.match(msg, /1x Crispy Honey Chili Beef — Rs\. 2,150/);
+
+  const url = buildSingleItemWhatsAppUrl(dish, 1);
+  assert.equal(WHATSAPP_NUMBER, '923300233995');
+  assert.ok(url.startsWith('https://wa.me/923300233995?text='));
+});
+
 test('buildWhatsAppOrderMessage & URL encode complete structured order', () => {
   const dish = MENU_ITEMS[0];
   const cart = addToCart([], dish);
   const details = {
     name: 'Shoaib',
-    phone: '+92 300 5551234',
+    phone: '0330 0233995',
     location: 'Table 07',
     note: 'No peanuts on side',
-    orderMode: 'Dine-In Table' as const,
+    orderMode: 'Dine-In' as const,
   };
 
   const msg = buildWhatsAppOrderMessage(cart, details);
@@ -95,7 +108,7 @@ test('buildWhatsAppOrderMessage & URL encode complete structured order', () => {
   assert.match(msg, /Table 07/);
   assert.match(msg, /No peanuts on side/);
 
-  const url = buildWhatsAppOrderUrl(cart, details, '923001112233');
-  assert.ok(url.startsWith('https://wa.me/923001112233?text='));
+  const url = buildWhatsAppOrderUrl(cart, details);
+  assert.ok(url.startsWith('https://wa.me/923300233995?text='));
   assert.ok(url.includes(encodeURIComponent('Shoaib')));
 });

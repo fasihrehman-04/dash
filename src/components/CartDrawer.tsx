@@ -31,7 +31,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
 }
 
-const ORDER_MODES: OrderMode[] = ['Dine-In Table', 'Takeaway', 'Delivery'];
+const ORDER_MODES: OrderMode[] = ['Delivery', 'Takeaway', 'Dine-In'];
 
 export function CartDrawer({
   isOpen,
@@ -46,7 +46,7 @@ export function CartDrawer({
     phone: '',
     location: '',
     note: '',
-    orderMode: 'Dine-In Table',
+    orderMode: 'Delivery',
   });
   const [errors, setErrors] = useState<OrderValidationErrors>({});
   const [readyUrl, setReadyUrl] = useState<string | null>(null);
@@ -54,6 +54,18 @@ export function CartDrawer({
   const [copied, setCopied] = useState(false);
 
   const subtotal = getCartSubtotal(cart);
+
+  // Lock background scroll cleanly while cart drawer is open
+  useEffect(() => {
+    if (isOpen) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+    return undefined;
+  }, [isOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -64,7 +76,6 @@ export function CartDrawer({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    // Reset generated receipt whenever cart items change
     setReadyUrl(null);
   }, [cart]);
 
@@ -109,17 +120,18 @@ export function CartDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
           />
 
-          {/* Slide-over drawer */}
+          {/* Silky slide-over drawer */}
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md bg-[#0D0D10]/95 backdrop-blur-2xl border-l border-[#D4AF37]/20 flex flex-col h-full shadow-2xl"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 w-full max-w-md bg-[#0D0D10]/96 backdrop-blur-2xl border-l border-[#D4AF37]/20 flex flex-col h-full shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-[#D4AF37]/15">
@@ -180,6 +192,7 @@ export function CartDrawer({
                             {item.name}
                           </h3>
                           <p className="font-mono text-xs text-[#E5B84B] tabular-nums mt-0.5">
+                            {formatPKR(item.price)} × {quantity} ={' '}
                             {formatPKR(item.price * quantity)}
                           </p>
 
@@ -227,7 +240,7 @@ export function CartDrawer({
                   >
                     <div>
                       <span className="block text-xs font-mono uppercase tracking-wider text-[#D4AF37] mb-2">
-                        Order Mode
+                        Order Type
                       </span>
                       <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#16161A] border border-[#D4AF37]/15">
                         {ORDER_MODES.map((mode) => {
@@ -299,7 +312,7 @@ export function CartDrawer({
                           setErrors((prev) => ({ ...prev, phone: undefined }));
                           setReadyUrl(null);
                         }}
-                        placeholder="e.g. 0300 1234567"
+                        placeholder="e.g. 0330 0233995"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#16161A] border border-[#D4AF37]/20 focus:border-[#D4AF37] focus:outline-none text-sm font-mono text-[#F5F2EB] placeholder:text-[#A19E95]/50"
                       />
                       {errors.phone && (
@@ -315,7 +328,7 @@ export function CartDrawer({
                           htmlFor="order-location"
                           className="block text-xs font-medium text-[#F5F2EB] mb-1.5"
                         >
-                          {details.orderMode === 'Dine-In Table'
+                          {details.orderMode === 'Dine-In'
                             ? 'Table Number'
                             : 'Delivery Address'}
                         </label>
@@ -335,9 +348,9 @@ export function CartDrawer({
                             setReadyUrl(null);
                           }}
                           placeholder={
-                            details.orderMode === 'Dine-In Table'
+                            details.orderMode === 'Dine-In'
                               ? 'e.g. Table 07'
-                              : 'e.g. House 14, Block K, Gulberg III'
+                              : 'e.g. House 14, Begum Kot Shahdara Town'
                           }
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[#16161A] border border-[#D4AF37]/20 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5F2EB] placeholder:text-[#A19E95]/50"
                         />
@@ -364,7 +377,7 @@ export function CartDrawer({
                           setDetails((d) => ({ ...d, note: e.target.value }));
                           setReadyUrl(null);
                         }}
-                        placeholder="Spice level, allergies, or birthday candle..."
+                        placeholder="Spice level, allergies, or special request..."
                         className="w-full px-3.5 py-2 rounded-xl bg-[#16161A] border border-[#D4AF37]/20 focus:border-[#D4AF37] focus:outline-none text-sm text-[#F5F2EB] placeholder:text-[#A19E95]/50 resize-none"
                       />
                     </div>
@@ -377,7 +390,7 @@ export function CartDrawer({
                       className="p-4 rounded-xl bg-[#16161A] border border-[#D4AF37]/45 space-y-3"
                     >
                       <p className="text-xs font-mono uppercase tracking-wider text-[#E5B84B]">
-                        WhatsApp Order Prepared
+                        WhatsApp Receipt Ready
                       </p>
                       <pre className="text-xs text-[#F5F2EB]/85 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto">
                         {readyMessage}
@@ -420,7 +433,7 @@ export function CartDrawer({
             {cart.length > 0 && (
               <div className="px-6 py-5 border-t border-[#D4AF37]/15 bg-[#09090B]/90 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#A19E95]">Subtotal</span>
+                  <span className="text-sm text-[#A19E95]">Grand Total</span>
                   <span
                     data-testid="cart-subtotal"
                     className="font-mono text-xl font-semibold tabular-nums text-[#F5F2EB]"

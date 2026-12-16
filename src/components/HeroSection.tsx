@@ -10,7 +10,6 @@ interface HeroSectionProps {
 
 export function HeroSection({ onOpenCart }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const { scrollToSection } = useSmoothScroll();
 
   useEffect(() => {
@@ -21,16 +20,28 @@ export function HeroSection({ onOpenCart }: HeroSectionProps) {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        '.hero-reveal',
-        { opacity: 0, y: 26, filter: 'blur(8px)' },
+        '.hero-line-rise',
+        { yPercent: 105, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.95,
+          stagger: 0.08,
+          ease: 'power3.out',
+          delay: 0.15,
+        }
+      );
+
+      gsap.fromTo(
+        '.hero-fade',
+        { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          duration: 0.9,
-          stagger: 0.12,
+          duration: 0.85,
+          stagger: 0.1,
           ease: 'power3.out',
-          delay: 0.15,
+          delay: 0.28,
         }
       );
     }, sectionRef);
@@ -52,7 +63,6 @@ export function HeroSection({ onOpenCart }: HeroSectionProps) {
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center scale-[1.03]"
         />
-        {/* Measured contrast scrims so ivory & gold text pops cleanly */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/60 to-[#09090B]/45" />
         <div
           className="absolute inset-0"
@@ -65,37 +75,42 @@ export function HeroSection({ onOpenCart }: HeroSectionProps) {
 
       {/* Subtle Warm Red Lantern Glow & Cherry Blossom Framing */}
       <div
-        className="pointer-events-none absolute top-24 right-8 sm:right-20 z-10 hidden sm:block opacity-75"
+        className="pointer-events-none absolute top-28 right-8 sm:right-20 z-10 hidden sm:block opacity-75"
         aria-hidden="true"
       >
         <HangingSilkLantern size="md" />
       </div>
-      <CherryBlossomBranch className="absolute top-16 left-0 w-64 sm:w-80 z-10 opacity-45" />
+      <CherryBlossomBranch className="absolute top-20 left-0 w-64 sm:w-80 z-10 opacity-40" />
 
-      {/* Main Hero Copy & Single Dominant Focal Anchor */}
-      <div
-        ref={contentRef}
-        className="relative z-20 max-w-7xl mx-auto w-full px-5 sm:px-10"
-      >
+      {/* Main Hero Copy */}
+      <div className="relative z-20 max-w-7xl mx-auto w-full px-6 sm:px-10">
         <div className="max-w-3xl space-y-6">
-          <p className="hero-reveal font-mono text-xs sm:text-sm tracking-[0.22em] uppercase text-[#E5B84B]">
-            Modern Chinese Dining · Gulberg III, Lahore
-          </p>
+          <div className="overflow-hidden">
+            <p className="hero-line-rise font-mono text-xs sm:text-sm tracking-[0.22em] uppercase text-[#E5B84B]">
+              Modern Chinese Dining · Shahdara Town, Lahore
+            </p>
+          </div>
 
-          <h1 className="hero-reveal font-serif text-[clamp(2.65rem,5.4vw,4.75rem)] font-semibold leading-[1.06] tracking-tight text-[#F5F2EB] text-balance">
-            Crafted in Fire.{' '}
-            <span className="italic bg-gradient-to-r from-[#F6D365] via-[#E5B84B] to-[#D4AF37] bg-clip-text text-transparent">
-              Served in Gold.
+          <h1 className="font-serif text-[clamp(2.65rem,5.4vw,4.75rem)] font-semibold leading-[1.06] tracking-tight text-[#F5F2EB] text-balance">
+            <span className="block overflow-hidden">
+              <span className="hero-line-rise block">Crafted in Fire.</span>
+            </span>
+            <span className="block overflow-hidden">
+              <span className="hero-line-rise block italic bg-gradient-to-r from-[#F6D365] via-[#E5B84B] to-[#D4AF37] bg-clip-text text-transparent">
+                Served in Gold.
+              </span>
             </span>
           </h1>
 
-          <p className="hero-reveal text-base sm:text-lg text-[#F5F2EB]/82 max-w-xl leading-relaxed">
-            An intimate nocturnal sanctuary of 900°F wok mastery, hand-pleated
-            truffle dim sum, and warm crimson-lantern hospitality founded by
-            Dawood Hamid and Shoaib.
-          </p>
+          <div className="overflow-hidden">
+            <p className="hero-line-rise text-base sm:text-lg text-[#F5F2EB]/82 max-w-xl leading-relaxed">
+              An intimate nocturnal sanctuary of 900°F wok mastery, hand-pleated
+              truffle dim sum, and warm crimson-lantern hospitality founded by
+              Dawood Hamid and Shoaib.
+            </p>
+          </div>
 
-          <div className="hero-reveal flex flex-wrap items-center gap-4 pt-2">
+          <div className="hero-fade flex flex-wrap items-center gap-4 pt-2">
             <button
               type="button"
               onClick={() => scrollToSection('#menu')}
@@ -110,7 +125,7 @@ export function HeroSection({ onOpenCart }: HeroSectionProps) {
               onClick={onOpenCart}
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#16161A]/80 backdrop-blur-md border border-[#D4AF37]/35 hover:border-[#D4AF37] text-[#F5F2EB] font-medium text-sm tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             >
-              <span>Order on WhatsApp</span>
+              <span>View Order Bag</span>
             </button>
           </div>
         </div>

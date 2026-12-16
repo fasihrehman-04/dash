@@ -1,13 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Minus, Plus, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Flame, Minus, Plus, Sparkles } from 'lucide-react';
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
   MenuCategory,
   MenuItem,
 } from '../data/menuData';
-import { CartEntry, formatPKR } from '../utils/cartLogic';
+import {
+  buildSingleItemWhatsAppUrl,
+  CartEntry,
+  formatPKR,
+} from '../utils/cartLogic';
 import { useBlurReveal } from '../hooks/useBlurReveal';
 
 interface MenuSectionProps {
@@ -38,7 +42,6 @@ function DishVisual({ item }: { item: MenuItem }) {
         </div>
       )}
 
-      {/* Tone-matched moody vignette for Drinks & Desserts */}
       {item.visualTone === 'elixir-crimson' && (
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#450A0A]/55 via-transparent to-[#EF4444]/20 mix-blend-multiply" />
       )}
@@ -49,7 +52,7 @@ function DishVisual({ item }: { item: MenuItem }) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#451A03]/40 via-transparent to-[#F6D365]/15 mix-blend-multiply" />
       )}
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141418] via-transparent to-black/20" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#131317] via-transparent to-black/20" />
     </div>
   );
 }
@@ -73,24 +76,28 @@ export function MenuSection({ cart, onAdd, onUpdateQty }: MenuSectionProps) {
       ref={sectionRef}
       className="relative py-24 sm:py-32 bg-[#09090B]"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-10">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-3">
-            <p className="blur-reveal font-mono text-xs tracking-[0.22em] uppercase text-[#D4AF37]">
-              Curated Kitchen Offerings
-            </p>
-            <h2 className="blur-reveal font-serif text-3xl sm:text-5xl font-semibold text-[#F5F2EB] text-balance">
-              The DASH Menu
+            <div className="overflow-hidden">
+              <p className="line-rise font-mono text-xs tracking-[0.22em] uppercase text-[#D4AF37]">
+                Curated Kitchen Offerings
+              </p>
+            </div>
+            <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[#F5F2EB] text-balance">
+              <span className="block overflow-hidden">
+                <span className="line-rise block">The DASH Menu</span>
+              </span>
             </h2>
           </div>
           <p className="blur-reveal text-sm sm:text-base text-[#A19E95] max-w-md">
-            Prepared fresh to order in blazing carbon-steel woks. Add dishes
-            directly to send your table or delivery order via WhatsApp.
+            Prepared fresh to order in blazing carbon-steel woks. Add multiple
+            dishes to your bag or order any dish directly on WhatsApp.
           </p>
         </div>
 
-        {/* Category Filter Tabs with Sliding Gold Indicator */}
+        {/* Category Filter Tabs */}
         <div
           role="tablist"
           aria-label="Menu categories"
@@ -137,17 +144,18 @@ export function MenuSection({ cart, onAdd, onUpdateQty }: MenuSectionProps) {
               item.isSpicy ? 'Spicy' : null,
             ].filter(Boolean);
 
+            const directWaUrl = buildSingleItemWhatsAppUrl(item, qty > 0 ? qty : 1);
+
             return (
               <article
                 key={item.id}
                 data-testid={`dish-card-${item.id}`}
-                className="group flex flex-col rounded-2xl bg-[#141418] border border-[#D4AF37]/15 hover:border-[#D4AF37]/50 transition-all duration-300 overflow-hidden"
+                className="group flex flex-col rounded-2xl bg-[#131317] border border-[#D4AF37]/15 hover:border-[#D4AF37]/45 transition-all duration-300 overflow-hidden"
               >
                 <DishVisual item={item} />
 
                 <div className="flex flex-col flex-1 justify-between p-6 space-y-5">
                   <div className="space-y-2.5">
-                    {/* Clean unboxed typographic metadata separator */}
                     <div className="flex items-center flex-wrap gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-[#D4AF37]">
                       {attributes.map((attr, idx) => (
                         <React.Fragment key={attr}>
@@ -177,34 +185,35 @@ export function MenuSection({ cart, onAdd, onUpdateQty }: MenuSectionProps) {
                       ))}
                     </div>
 
-                    <h3 className="font-serif text-2xl font-semibold text-[#F5F2EB] leading-snug">
-                      {item.name}
-                    </h3>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h3 className="font-serif text-2xl font-semibold text-[#F5F2EB] leading-snug">
+                        {item.name}
+                      </h3>
+                      <span className="font-mono text-sm font-semibold tabular-nums text-[#E5B84B] whitespace-nowrap shrink-0">
+                        {formatPKR(item.price)}
+                      </span>
+                    </div>
 
                     <p className="text-sm text-[#A19E95] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
-                  {/* Price & Interactive Cart Control */}
-                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#D4AF37]/10">
-                    <span className="font-mono text-base font-semibold tabular-nums text-[#F5F2EB]">
-                      {formatPKR(item.price)}
-                    </span>
-
+                  {/* Dual Action Footer: Add to Cart / Stepper + Direct Per-Product WhatsApp */}
+                  <div className="flex items-center gap-2.5 pt-4 border-t border-[#D4AF37]/10">
                     {qty === 0 ? (
                       <button
                         type="button"
                         onClick={() => onAdd(item)}
                         aria-label={`Add ${item.name} to cart`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1C1C22] hover:bg-[#D4AF37] text-[#F5F2EB] hover:text-[#09090B] border border-[#D4AF37]/30 hover:border-[#D4AF37] text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1C1C22] hover:bg-[#D4AF37] text-[#F5F2EB] hover:text-[#09090B] border border-[#D4AF37]/30 hover:border-[#D4AF37] text-xs font-semibold tracking-wide transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add to Cart</span>
                       </button>
                     ) : (
                       <div
-                        className="inline-flex items-center gap-1 p-1 rounded-full bg-[#1C1C22] border border-[#D4AF37]/50"
+                        className="flex-1 inline-flex items-center justify-between gap-1 p-1 rounded-full bg-[#1C1C22] border border-[#D4AF37]/50"
                         role="group"
                         aria-label={`Quantity controls for ${item.name}`}
                       >
@@ -216,7 +225,7 @@ export function MenuSection({ cart, onAdd, onUpdateQty }: MenuSectionProps) {
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-7 text-center font-mono text-xs font-semibold tabular-nums text-[#E5B84B]">
+                        <span className="text-center font-mono text-xs font-semibold tabular-nums text-[#E5B84B]">
                           {qty}
                         </span>
                         <button
@@ -229,6 +238,17 @@ export function MenuSection({ cart, onAdd, onUpdateQty }: MenuSectionProps) {
                         </button>
                       </div>
                     )}
+
+                    <a
+                      href={directWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Order ${item.name} on WhatsApp`}
+                      className="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-full bg-gradient-to-r from-[#F6D365] via-[#E5B84B] to-[#D4AF37] text-[#09090B] text-xs font-semibold tracking-wide hover:brightness-110 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6D365]"
+                    >
+                      <span>Order on WhatsApp</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
               </article>

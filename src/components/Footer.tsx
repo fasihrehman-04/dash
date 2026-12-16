@@ -2,16 +2,22 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { DashLogo } from './BrandLogo';
 import { CherryBlossomBranch } from './AtmosphereMotifs';
-import { RESTAURANT_INFO } from '../data/menuData';
+import { RESTAURANT_INFO, WHATSAPP_NUMBER } from '../data/menuData';
 
 interface FooterProps {
   onOpenCart: () => void;
 }
 
 export function Footer({ onOpenCart }: FooterProps) {
+  const directWhatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    'Assalam-o-Alaikum DASH! I would like to place an order or reserve a table.'
+  )}`;
+
   return (
-    <footer className="relative bg-[#070709] border-t border-[#D4AF37]/15 pt-20 pb-12 overflow-hidden">
-      {/* Warm ambient crimson halo at bottom */}
+    <footer
+      id="footer"
+      className="relative bg-[#070709] border-t border-[#D4AF37]/15 pt-20 pb-12 overflow-hidden"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-32 left-1/2 -translate-x-1/2 w-[56rem] h-[22rem] opacity-25"
@@ -22,8 +28,7 @@ export function Footer({ onOpenCart }: FooterProps) {
       />
       <CherryBlossomBranch className="absolute bottom-0 right-0 w-72 opacity-25 -scale-x-100" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-10 space-y-16">
-        {/* Top Row: Oversized Interactive Golden DASH Signature + Details */}
+      <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-block transition-transform duration-500 hover:scale-[1.03]">
@@ -41,8 +46,10 @@ export function Footer({ onOpenCart }: FooterProps) {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#D4AF37]">
                 Dining Room
               </p>
-              <p className="text-[#F5F2EB]">{RESTAURANT_INFO.address}</p>
-              <p className="text-[#A19E95] font-mono tabular-nums">
+              <p className="text-[#F5F2EB] leading-relaxed">
+                {RESTAURANT_INFO.address}
+              </p>
+              <p className="text-[#A19E95] font-mono tabular-nums pt-1">
                 {RESTAURANT_INFO.hours}
               </p>
             </div>
@@ -52,13 +59,21 @@ export function Footer({ onOpenCart }: FooterProps) {
                 Order &amp; Connect
               </p>
               <div className="flex flex-col items-start gap-2.5">
+                <a
+                  href={directWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#E5B84B] hover:text-[#F6D365] font-medium transition-colors"
+                >
+                  <span>WhatsApp ({RESTAURANT_INFO.phoneDisplay})</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
                 <button
                   type="button"
                   onClick={onOpenCart}
-                  className="inline-flex items-center gap-1.5 text-[#E5B84B] hover:text-[#F6D365] font-medium transition-colors cursor-pointer"
+                  className="text-[#A19E95] hover:text-[#F5F2EB] transition-colors cursor-pointer"
                 >
-                  <span>Order on WhatsApp</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  Open Order Bag
                 </button>
                 <a
                   href={RESTAURANT_INFO.tiktokUrl}
@@ -68,23 +83,14 @@ export function Footer({ onOpenCart }: FooterProps) {
                 >
                   TikTok ({RESTAURANT_INFO.tiktokHandle})
                 </a>
-                <a
-                  href={RESTAURANT_INFO.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#A19E95] hover:text-[#F5F2EB] transition-colors"
-                >
-                  Instagram ({RESTAURANT_INFO.instagramHandle})
-                </a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Legal Line */}
         <div className="pt-8 border-t border-[#D4AF37]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A19E95]">
           <p>© {new Date().getFullYear()} DASH Modern Chinese. All rights reserved.</p>
-          <p className="font-mono">{RESTAURANT_INFO.phoneDisplay}</p>
+          <p className="font-mono tabular-nums">{RESTAURANT_INFO.phoneDisplay}</p>
         </div>
       </div>
     </footer>
